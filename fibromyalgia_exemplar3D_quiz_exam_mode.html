@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fibromyalgia</title>
+<style>
+  body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; margin: 0; padding: 0; background:#f8fafc; }
+  header { background: white; padding: 24px; position: sticky; top: 0; box-shadow: 0 2px 10px rgba(0,0,0,.06); z-index: 5; }
+  h1 { margin: 0; font-size: 24px; }
+  .container { max-width: 900px; margin: 24px auto; padding: 0 16px 80px; }
+  .card { background: white; padding: 18px 20px; border-radius: 16px; box-shadow: 0 6px 18px rgba(0,0,0,.06); margin: 16px 0; }
+  .prompt { font-weight: 600; margin-bottom: 8px; }
+  .badge { display: inline-block; font-size: 12px; background: #eef2ff; color: #3730a3; padding: 4px 8px; border-radius: 999px; margin-bottom: 8px; }
+  .options { margin: 6px 0 12px 0; }
+  .option { display: flex; align-items: flex-start; gap: 8px; margin: 6px 0; }
+  .controls { display:flex; gap: 8px; flex-wrap: wrap; }
+  button { border: 0; padding: 10px 14px; border-radius: 12px; background: #111827; color: white; cursor: pointer; }
+  button.secondary { background: #e5e7eb; color: #111827; }
+  .feedback { margin-top: 8px; font-weight: 600; }
+  .feedback.correct { color: #166534; }
+  .feedback.incorrect { color: #991b1b; }
+  .correct-highlight label { outline: 2px solid; border-radius: 8px; padding: 2px 4px; }
+  .locked { opacity: 0.92; }
+  .explanation { margin-top: 6px; color: #374151; font-size: 0.95rem; }
+  footer { position: sticky; bottom: 0; background: white; padding: 12px 16px; box-shadow: 0 -2px 10px rgba(0,0,0,.06); }
+  .score { font-weight: 700; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>Fibromyalgia</h1>
+  </header>
+  <div class="container" id="quiz"></div>
+  <footer>
+    <div class="controls">
+      <button id="finish">Finish & Submit</button>
+      <button id="reset" class="secondary">Reset</button>
+      <div class="score" id="score"></div>
+    </div>
+  </footer>
+
+<script>
+const data = {"title": "Fibromyalgia", "intro": "", "questions": [{"type": "multi", "prompt": "1) The nurse is caring for a client diagnosed with fibromyalgia. Based on this diagnosis, which clinical manifestations might the nurse anticipate for this client? Select all that apply.", "options": ["A) Pain", "B) Fatigue", "C) Weakness", "D) Nausea and vomiting", "E) Sleep disturbance"], "answer": [0, 1, 4], "explanation": "A) Multisite pain is defined as six or more pain sites from a total of nine possible sites located on the head, upper or lower back and spine, chest, abdomen, arms, and/or legs. B) Fatigue may be mental or physical. C) Weakness might occur, but it would be caused by fatigue. D) There is no evidence that nausea or vomiting are symptoms of fibromyalgia. E) Sleep disturbances cause poor sleep as a manifestation of fibromyalgia."}, {"type": "multi", "prompt": "2) The adult child of a client with fibromyalgia asks, \"Will I get this condition too?\" Which responses should the nurse make? Select all that apply.", "options": ["A) If your diet is high in fatty foods, you have a greater chance of developing fibromyalgia.", "B) Having a family member with fibromyalgia increases the risk for developing it.", "C) If you exercise often enough you'll be fine.", "D) Only people aged 30-50 develop fibromyalgia.", "E) Fibromyalgia is more prominent in women."], "answer": [1, 4], "explanation": "A) Diets have been suggested as possible treatment but are not thought to cause the disease. B) Having a family member with the disease increases the risk for development. C) The disease has not been linked to lack of exercise. D) There are many theories about the causes of, and risk factors for, fibromyalgia. It is generally conceded that it is more of a problem for women aged 30-50 than for men. E) It is generally conceded that it is more of a problem for women aged 30-50 than for men."}, {"type": "single", "prompt": "3) The spouse of a client experiencing pain, sleep disorders, and stiffness believes that nothing is wrong with the client. Which intervention should the nurse add to the family's plan of care?", "options": ["A) Medications used to treat fibromyalgia", "B) An exercise program to increase energy", "C) Information and literature on fibromyalgia", "D) Suggested dietary changes to help with the pain"], "answer": 2, "explanation": "A) The healthcare provider orders medications. B) There is no proof that exercise, or lack thereof, causes fibromyalgia. C) Accepting a disease like fibromyalgia may be difficult due to the vagueness of the disease. Information and written literature may help the family understand that the disease is real. D) The healthcare provider orders diets."}, {"type": "single", "prompt": "4) The nurse identifies the problem of chronic pain for a client with fibromyalgia. Which manifestation did the client report that caused the nurse to identify this problem?", "options": ["A) Pain from eyestrain", "B) Pain from a severe skin rash", "C) Acute chest pain", "D) Tender body points"], "answer": 3, "explanation": "A) Muscle strain of the eye is not a reported symptom. B) Pain from a rash is not a symptom of fibromyalgia. C) Acute chest pain is not a symptom of fibromyalgia. D) Pain from tender body points is a symptom of fibromyalgia."}, {"type": "single", "prompt": "5) The family of a client with fibromyalgia asks what they can do to help the client with painful episodes. Which suggestion should the nurse make?", "options": ["A) Protect the client from injury.", "B) Plan a family reunion or vacation.", "C) Divide household chores among each member of the family.", "D) Keep the client in bed."], "answer": 2, "explanation": "A) There is no reason to believe that this client is at higher risk for injury than another member of the family. B) A family reunion or vacation might cause more stress to the client, who would more than likely be planning and packing for such an event. C) Although the causes and treatments are not all known, there is general agreement that reducing stress may help lessen the effects of fibromyalgia. The nurse could help the family by suggesting ways to decrease stress on the client by having the family pitch in on responsibilities. D) Keeping the client in bed would not be therapeutic."}, {"type": "single", "prompt": "6) The nurse is discussing goals to relieve pain and fatigue with a client newly diagnosed with fibromyalgia. Which goal statement would be realistic for this client to achieve within 30 days?", "options": ["A) Cook dinner five nights a week.", "B) Join an exercise group to meet five nights a week.", "C) Walk a child to school daily.", "D) Get a job outside the home."], "answer": 0, "explanation": "A) Fibromyalgia reduces the client's energy. The client might set as an initial goal to be able to perform daily tasks for the family such as cooking and doing the laundry. B) Joining an exercise group to meet five nights a week would be unrealistic. C) Walking a child to school daily would be unrealistic. D) Getting a job outside of the home would be unrealistic."}, {"type": "single", "prompt": "7) A client is diagnosed with fibromyalgia. Which medication should the nurse anticipate being prescribed as part of the client's treatment plan?", "options": ["A) Diazepam", "B) Milnacipran", "C) Aspirin", "D) Acetaminophen"], "answer": 1, "explanation": "A) Diazepam is not used to treat fibromyalgia. B) Milnacipran is a clinical pharmacologic therapy for pain, fatigue, and sleep disruptions for fibromyalgia. C) Aspirin is not used to treat fibromyalgia. D) Acetaminophen is not used to treat fibromyalgia."}, {"type": "single", "prompt": "8) A client with three adolescent children is diagnosed with fibromyalgia and asks how to keep up with all of the children's activities. Which suggestion should the nurse make?", "options": ["A) Attempt to attend all the functions of the children.", "B) Negotiate with the children to alternate attendance of their functions.", "C) Avoid attending any afterschool functions for the children.", "D) Ask the children to limit their activities."], "answer": 1, "explanation": "A) It is not reasonable for a client with fibromyalgia to try to run the home and attend all of the functions of each child. B) Because it is too difficult to attend all of the children's functions, the nurse suggests alternating attendance of the children's functions. In this manner, the client can partially meet the needs of each child. C) Not attending any functions will only add to the client's stress and may worsen symptoms. D) The children should not have to limit their activities because of the client's illness."}, {"type": "single", "prompt": "9) A client with fibromyalgia asks if a recent infection with the Coxsackie B virus could have caused it. Which response should the nurse make?", "options": ["A) The Coxsackie B virus has nothing to do with fibromyalgia.", "B) The Coxsackie B virus may have triggered the fibromyalgia.", "C) The Coxsackie B virus definitely caused the fibromyalgia.", "D) The Coxsackie B virus probably caused the fibromyalgia."], "answer": 1, "explanation": "A) Infections such as hepatitis C virus (HCV), HIV, Coxsackie B, and parvovirus may trigger fibromyalgia. B) Infections such as Coxsackie B may trigger fibromyalgia. C) Over 70% of clients have no precipitating factor for the disease. D) The exact cause of fibromyalgia is unknown."}, {"type": "multi", "prompt": "10) The nurse is counseling an adult client with fibromyalgia. Which actions should the nurse take to help the client develop effective coping skills? Select all that apply.", "options": ["A) Ask the client about specific stressors in the client's life and how the client handles them.", "B) Inform the client about what to do as the disease worsens.", "C) Ask the client about sources of support that the client may be able to rely on.", "D) Advise the client that a dimension of self-efficacy is independently developing a response to the problems of fibromyalgia.", "E) Suggest to the client that some symptoms may be psychosomatic."], "answer": [0, 2], "explanation": "A) It helps to identify stressors that make pain and fatigue worse, and then develop strategies to avoid those stressors or to minimize symptoms when those stressors occur. B) Fibromyalgia is not a progressive disease. C) Getting appropriate help is important in managing fibromyalgia. D) Clients should be encouraged to see a fibromyalgia specialist, and self-efficacy means engaging in health-promoting behavior to influence the course of the disease, not developing a treatment plan alone. E) It is important to validate the client's perceptions."}, {"type": "single", "prompt": "11) A 13-year-old female client is diagnosed with juvenile primary fibromyalgia syndrome. Which action should the nurse anticipate for this client?", "options": ["A) Treat the client in much the same way as an adult with fibromyalgia.", "B) Chronic fatigue can be ruled out as a likely clinical manifestation.", "C) The client's pain will likely have lasted no more than 3 months.", "D) The condition will persist into adulthood."], "answer": 0, "explanation": "A) JPFS is most commonly diagnosed in girls between the ages of 13 and 15. Triggers and symptoms of JPFS are similar to those of adult fibromyalgia, and so interventions with this client are likely to pertain to pain management, fatigue reduction, and sleep disturbance, just as they would for an adult patient. B) Chronic fatigue will not be ruled out as a clinical manifestation. C) Because this client's symptoms are likely to be the same as those of an adult with fibromyalgia, the client is likely to experience chronic fatigue, pain lasting more than 3 months. D) More than 80% of children with juvenile fibromyalgia syndrome will have fibromyalgia that persists into adulthood."}, {"type": "single", "prompt": "12) An adolescent client with juvenile primary fibromyalgia syndrome asks if she can be cured and not deal with it as an adult. Which response should the nurse make?", "options": ["A) The fibromyalgia likely can be cured with proper sleep hygiene, exercise, and pharmacologic management.", "B) Fibromyalgia can be difficult to treat effectively, but the symptoms are unlikely to persist into adulthood.", "C) It is likely that the fibromyalgia will persist into adulthood, and there is no cure, but the symptoms can be treated and the condition is not life-threatening.", "D) The client will suffer from persistent fibromyalgia for the remainder of her life unless a cure can be found."], "answer": 2, "explanation": "A) There is no cure for fibromyalgia, but it can be treated symptomatically and it is not progressive or life-threatening. B) There is no cure for fibromyalgia, but it can be treated symptomatically and it is not progressive or life-threatening. C) More than 80% of children who have JPFS will have fibromyalgia that persists into adulthood. D) It is not certain that this client's fibromyalgia will persist into adulthood, but it is likely."}, {"type": "single", "prompt": "13) The nurse is asked to describe the pathophysiology of fibromyalgia. Which disorder should the nurse explain as the mechanism of fibromyalgia?", "options": ["A) Muscle strength", "B) Respiratory control", "C) Heat regulation", "D) Pain processing"], "answer": 3, "explanation": "A) Fibromyalgia is not a disorder of muscle strength. B) Fibromyalgia is not a disorder of respiratory control. C) Fibromyalgia is not a disorder of heat regulation. D) Pain associated with fibromyalgia results from central amplification of pain signals, including spontaneous nerve activity, enlarged receptive fields, and abnormal levels of neurotransmitters."}, {"type": "single", "prompt": "14) The nurse is asked to describe the etiology of fibromyalgia. Which response will the nurse make?", "options": ["A) Stress and poor sleep hygiene are the main precipitating factors for fibromyalgia.", "B) No exact cause is known, but some clients with fibromyalgia may have precipitating factors.", "C) The primary cause for fibromyalgia in nearly all clients who have it is infection.", "D) Precipitating factors for fibromyalgia are primarily physiological."], "answer": 1, "explanation": "A) Stress and poor sleep hygiene might contribute to the development of fibromyalgia in some people. B) The exact cause of fibromyalgia is unknown; over 70% of clients with fibromyalgia have no precipitating factor for the disease. C) An infection might cause fibromyalgia but this would not be the precipitating factor in most clients. D) Psychosocial stressors might be causative factors for fibromyalgia in some clients."}, {"type": "single", "prompt": "15) The nurse is caring for a client with fibromyalgia. Which finding should the nurse identify as a characteristic of this condition?", "options": ["A) Difficult to treat", "B) Definite as to cause", "C) Easy to prevent", "D) Brief in its effects"], "answer": 0, "explanation": "A) Fibromyalgia is difficult to treat. B) No exact cause for fibromyalgia is known, and it may present without precipitating factors. C) No means of preventing fibromyalgia is known. D) Fibromyalgia may only be diagnosed if the pain has lasted at least 3 months."}]};
+
+function el(tag, attrs={}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k,v] of Object.entries(attrs)) {
+    if (k === 'class') node.className = v;
+    else if (k === 'html') node.innerHTML = v;
+    else node.setAttribute(k, v);
+  }
+  for (const child of children) {
+    if (child == null) continue;
+    node.appendChild(typeof child === 'string' ? document.createTextNode(child) : child);
+  }
+  return node;
+}
+
+function letterForIndex(i) {
+  return ['A','B','C','D','E','F'][i] || '?';
+}
+
+function render() {
+  const root = document.getElementById('quiz');
+  root.innerHTML = '';
+  data.questions.forEach((q, idx) => root.appendChild(renderQuestion(q, idx)));
+}
+
+function renderQuestion(q, idx) {
+  const card = el('div', {class:'card'});
+  card.setAttribute('data-idx', idx);
+  const typeBadge = q.type === 'multi' ? 'Select all that apply' : 'Single best answer';
+  card.appendChild(el('div', {class:'badge'}, typeBadge));
+  card.appendChild(el('div', {class:'prompt'}, q.prompt));
+  const options = el('div', {class:'options'});
+  const inputType = q.type === 'multi' ? 'checkbox' : 'radio';
+  q.options.forEach((opt, i) => {
+    const id = 'q'+idx+'o'+i;
+    const input = el('input', {type: inputType, id: id, name: 'q'+idx, value: i});
+    const label = el('label', {for: id}, opt);
+    const row = el('div', {class: 'option'}, input, label);
+    row.setAttribute('data-oidx', i);
+    options.appendChild(row);
+  });
+  card.appendChild(options);
+  const feedback = el('div', {class:'feedback', id:'fb'+idx});
+  const explain = el('div', {class:'explanation', id:'ex'+idx});
+  // No per-question buttons in exam mode
+  card.appendChild(feedback);
+  card.appendChild(explain);
+  return card;
+}
+
+function getSelected(idx) {
+  const card = document.querySelector('.card[data-idx="' + idx + '"]');
+  const inputs = card.querySelectorAll('input[name="q'+idx+'"]');
+  const vals = [];
+  inputs.forEach((el, i) => { if (el.checked) vals.push(i); });
+  return vals;
+}
+
+function arraysEqual(a,b) {
+  if (a.length !== b.length) return false;
+  const as = [...a].sort(); const bs = [...b].sort();
+  for (let i=0;i<as.length;i++) if (as[i] !== bs[i]) return false;
+  return true;
+}
+
+function lockAll() {
+  document.querySelectorAll('input').forEach(el => el.disabled = true);
+  document.querySelectorAll('.card').forEach(c => c.classList.add('locked'));
+}
+
+function reveal(idx, isCorrect) {
+  const q = data.questions[idx];
+  const fb = document.getElementById('fb'+idx);
+  const ex = document.getElementById('ex'+idx);
+  const correct = Array.isArray(q.answer) ? q.answer : [q.answer];
+  if (isCorrect) {
+    fb.className = 'feedback correct';
+    fb.textContent = 'Correct!';
+  } else {
+    fb.className = 'feedback incorrect';
+    const letters = correct.map(letterForIndex).join(', ');
+    fb.textContent = 'Incorrect. Correct answer: ' + letters;
+  }
+  // highlight correct choices
+  const card = document.querySelector('.card[data-idx="' + idx + '"]');
+  correct.forEach(i => {
+    const row = card.querySelector('.option[data-oidx="' + i + '"]');
+    if (row) row.classList.add('correct-highlight');
+  });
+  // show explanation
+  ex.textContent = q.explanation || '';
+}
+
+document.getElementById('finish').addEventListener('click', () => {
+  let score = 0;
+  data.questions.forEach((q, i) => {
+    const vals = getSelected(i);
+    const correct = Array.isArray(q.answer) ? q.answer : [q.answer];
+    const ok = arraysEqual(vals, correct);
+    if (ok) score++;
+    reveal(i, ok);
+  });
+  document.getElementById('score').textContent = 'Score: ' + score + ' / ' + data.questions.length;
+  lockAll();
+  window.scrollTo({top: 0, behavior: 'smooth'});
+});
+
+document.getElementById('reset').addEventListener('click', () => {
+  render();
+  document.getElementById('score').textContent = '';
+});
+
+render();
+</script>
+</body>
+</html>
